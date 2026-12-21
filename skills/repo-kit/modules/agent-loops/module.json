@@ -1,10 +1,12 @@
 {
   "id": "agent-loops",
-  "summary": "ship and babysit skills that take a branch through local review, PR, AI review, CI and squash merge, plus a PR template.",
+  "summary": "ship and babysit skills that take a branch through local review, PR, AI review, CI and squash merge, plus a PR template and a check that the PR body carries its evidence.",
   "requires": ["agent-docs", "ai-review"],
   "files": [
     { "path": ".agents/skills/ship/SKILL.md" },
     { "path": ".agents/skills/babysit/SKILL.md" },
-    { "path": ".github/pull_request_template.md" }
+    { "path": ".github/pull_request_template.md" },
+    { "path": ".github/workflows/pr-evidence.yml" },
+    { "path": "scripts/check-pr-evidence.mts" }
   ]
 }

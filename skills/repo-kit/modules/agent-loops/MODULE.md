@@ -5,6 +5,7 @@
 - `.agents/skills/ship/SKILL.md`: five gates from a finished branch to the default branch: local review, pull request from the template, the AI review by risk tier, the required CI checks (`All checks pass` when the `ci` module is selected), then the merge. A pull request the review workflow rated low risk (`AI review` is `success` with `low risk: review not required`) skips `babysit` and merges with `gh pr merge --squash --auto --match-head-commit <sha>`; a high-risk one goes through `babysit` and merges with `gh pr merge --squash --match-head-commit <sha>` after a clean review. Watches for merge conflicts, which stop GitHub from starting any `pull_request` workflow.
 - `.agents/skills/babysit/SKILL.md`: the AI review loop: read the newest review, a fix-or-rebut ledger per finding, rebuttals that name the guard at `path:line`, the rebuttal posted before the push, `/ai-review` when there is nothing to push, and a stop when the same finding returns twice.
 - `.github/pull_request_template.md`: Linked issue, What changed, Verification, Failure modes (only when tests change), Risk and security impact, Screenshots, Approvability (lint and type escapes).
+- `.github/workflows/pr-evidence.yml` and `scripts/check-pr-evidence.mts`: the `PR evidence` check fails a pull request whose body has no evidence section (`## Evidence`, `## Verification`, `## Tests`, `## Test plan`, or the same at `###`) with at least one line about a check that ran (unticked boxes, the privacy box and placeholders such as `N/A` do not count), or that changes UI files (`.tsx`, `.css`, `.svg` and the like, tests and fixtures excluded) with no image or video in the body and no `No visible change: <why>` line. Editing the body re-runs it.
 - Requires `agent-docs` (the skills folder and `AGENTS.md` they point at) and `ai-review` (the review comment, the `/ai-review` rebuttal trigger, and the `AI review` status).
 
 ## Tailor
@@ -32,6 +33,7 @@
 - `grep -n -- "--admin\|--no-verify\|--force" .agents/skills/ship/SKILL.md` prints only lines that forbid them.
 - `grep -c "low risk: review not required" .agents/skills/ship/SKILL.md .github/workflows/ai-review.yml` prints at least `1` for each file: the skill reads the exact status description the `skip-low-risk` job writes.
 - `grep -c "^## " .github/pull_request_template.md` prints `7`.
+- On a test pull request whose body is the untouched template, the `PR evidence` check fails with a `## Evidence (or ## Verification)` error; ticking a box and saving the body turns it green.
 - On a test pull request, ask the agent to "babysit this PR": its first output is a ledger table with one row per finding of the newest review.
 
 ## Prior art
