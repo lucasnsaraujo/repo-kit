@@ -27,7 +27,7 @@
    - always: `All checks pass` (this module's `ci-ok` job);
    - with `ai-review`: `AI review` (the commit status `publish.ts` sets); `opencodereview` sets no status, so it adds nothing here;
    - with `changelog`: `Release notes` (the `notes` job in `changelog.yml`);
-   - with `agent-loops`: admins follow the rules too (`ship` never merges with `--admin`) and review conversations must be resolved.
+   - with `agent-loops`: `PR evidence` (the `evidence` job in `pr-evidence.yml`); admins follow the rules too (`ship` never merges with `--admin`) and review conversations must be resolved.
 
    ```sh
    modules=$(jq -c .modules .repo-kit.json)
@@ -40,7 +40,8 @@
            strict: false,
            checks: ([{context: "All checks pass"}]
              + (if $ai then [{context: "AI review"}] else [] end)
-             + (if $changelog then [{context: "Release notes"}] else [] end))
+             + (if $changelog then [{context: "Release notes"}] else [] end)
+             + (if $loops then [{context: "PR evidence"}] else [] end))
          },
          enforce_admins: $loops,
          required_pull_request_reviews: null,
@@ -58,7 +59,7 @@
 - `actionlint .github/workflows/ci.yml`: no output, exit 0.
 - Open a pull request that changes only a `.md` file: "Lint and types" and "Tests" show as skipped and "All checks pass" is green.
 - Open a pull request that changes a `.ts` file: "Lint and types" and "Tests" run, and "All checks pass" goes green only after both pass.
-- `gh api repos/{owner}/{repo}/branches/<default-branch>/protection --jq '.required_status_checks.checks[].context'` prints `All checks pass`, plus `AI review` and `Release notes` when those modules are selected.
+- `gh api repos/{owner}/{repo}/branches/<default-branch>/protection --jq '.required_status_checks.checks[].context'` prints `All checks pass`, plus `AI review`, `Release notes` and `PR evidence` when those modules are selected.
 
 ## Prior art
 
